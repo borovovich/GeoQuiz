@@ -1,5 +1,6 @@
 package com.example.geoquiz
 
+import android.app.AlertDialog
 import android.os.Bundle
 import android.view.Gravity
 import android.view.ViewGroup.LayoutParams
@@ -31,7 +32,7 @@ class MainActivity : AppCompatActivity() {
 
     private var currentIndex = 0
     private val totalQuestions = questions.size
-    private var correctCount = 0   // будет использоваться позже
+    private var correctCount = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -101,18 +102,18 @@ class MainActivity : AppCompatActivity() {
         val isCorrect = (userAnswer == answers[currentIndex])
         if (isCorrect) {
             correctCount++
-            Toast.makeText(this, "Правильно!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Correct!", Toast.LENGTH_SHORT).show()
         } else {
-            Toast.makeText(this, "Неправильно", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Incorrect", Toast.LENGTH_SHORT).show()
         }
 
         buttonsContainer.removeAllViews()
 
-        // Если не последний вопрос – добавляем Next
         if (currentIndex < totalQuestions - 1) {
             addNextButton()
+        } else {
+            showResultDialog()
         }
-
     }
 
     private fun addNextButton() {
@@ -128,5 +129,16 @@ class MainActivity : AppCompatActivity() {
             }
         }
         buttonsContainer.addView(btnNext)
+    }
+
+    private fun showResultDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("Result")
+            .setMessage("You answered correctly on $correctCount out of $totalQuestions questions.")
+            .setPositiveButton("OK") { _, _ ->
+                finish()
+            }
+            .setCancelable(false)
+            .show()
     }
 }
