@@ -3,6 +3,7 @@ package com.example.geoquiz
 import android.os.Bundle
 import android.view.Gravity
 import android.view.ViewGroup.LayoutParams
+import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -11,6 +12,25 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var tvQuestionNumber: TextView
     private lateinit var tvQuestionText: TextView
+    private lateinit var buttonsContainer: LinearLayout
+
+    // Данные теста
+    private val questions = arrayOf(
+        "Canberra is the capital of Australia.",
+        "The Pacific Ocean is larger than the Atlantic Ocean.",
+        "The Suez Canal connects the Red Sea and the Indian Ocean.",
+        "The source of the Nile River is in Egypt.",
+        "The Amazon River is the longest river in the Americas.",
+        "Lake Baikal is the world's oldest and deepest freshwater lake.",
+        "The Amazon River is longer than the Nile."
+    )
+
+    private val answers = arrayOf(
+        true, true, true, false, false, true, true
+    )
+
+    private var currentIndex = 0
+    private val totalQuestions = questions.size
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -21,13 +41,14 @@ class MainActivity : AppCompatActivity() {
             setPadding(32, 32, 32, 32)
         }
 
+        // Номер вопроса
         tvQuestionNumber = TextView(this).apply {
             textSize = 18f
             setPadding(0, 0, 0, 16)
-            text = "Вопрос 1 из 7"
         }
         rootLayout.addView(tvQuestionNumber)
 
+        // Текст вопроса
         tvQuestionText = TextView(this).apply {
             textSize = 22f
             gravity = Gravity.CENTER
@@ -36,10 +57,48 @@ class MainActivity : AppCompatActivity() {
                 LayoutParams.MATCH_PARENT,
                 LayoutParams.WRAP_CONTENT
             )
-            text = "Текст вопроса"
         }
         rootLayout.addView(tvQuestionText)
 
+        // Контейнер для кнопок (горизонтальный)
+        buttonsContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                LayoutParams.MATCH_PARENT,
+                LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = 16 }
+        }
+        rootLayout.addView(buttonsContainer)
+
         setContentView(rootLayout)
+
+        // Отображаем первый вопрос
+        updateQuestion()
+    }
+
+    private fun updateQuestion() {
+        tvQuestionNumber.text = "Вопрос ${currentIndex + 1} из $totalQuestions"
+        tvQuestionText.text = questions[currentIndex]
+
+        // Очищаем контейнер перед добавлением кнопок
+        buttonsContainer.removeAllViews()
+        addTrueFalseButtons()
+    }
+
+    private fun addTrueFalseButtons() {
+        // Кнопка True
+        val btnTrue = Button(this).apply {
+            text = "True"
+            layoutParams = LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
+        }
+        buttonsContainer.addView(btnTrue)
+
+        // Кнопка False
+        val btnFalse = Button(this).apply {
+            text = "False"
+            layoutParams = LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
+        }
+        buttonsContainer.addView(btnFalse)
     }
 }
