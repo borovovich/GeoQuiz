@@ -6,6 +6,7 @@ import android.view.ViewGroup.LayoutParams
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 
 class MainActivity : AppCompatActivity() {
@@ -14,7 +15,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvQuestionText: TextView
     private lateinit var buttonsContainer: LinearLayout
 
-    // Данные теста
     private val questions = arrayOf(
         "Canberra is the capital of Australia.",
         "The Pacific Ocean is larger than the Atlantic Ocean.",
@@ -31,6 +31,7 @@ class MainActivity : AppCompatActivity() {
 
     private var currentIndex = 0
     private val totalQuestions = questions.size
+    private var correctCount = 0   // будет использоваться позже
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,14 +42,12 @@ class MainActivity : AppCompatActivity() {
             setPadding(32, 32, 32, 32)
         }
 
-        // Номер вопроса
         tvQuestionNumber = TextView(this).apply {
             textSize = 18f
             setPadding(0, 0, 0, 16)
         }
         rootLayout.addView(tvQuestionNumber)
 
-        // Текст вопроса
         tvQuestionText = TextView(this).apply {
             textSize = 22f
             gravity = Gravity.CENTER
@@ -60,7 +59,6 @@ class MainActivity : AppCompatActivity() {
         }
         rootLayout.addView(tvQuestionText)
 
-        // Контейнер для кнопок (горизонтальный)
         buttonsContainer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -72,8 +70,6 @@ class MainActivity : AppCompatActivity() {
         rootLayout.addView(buttonsContainer)
 
         setContentView(rootLayout)
-
-        // Отображаем первый вопрос
         updateQuestion()
     }
 
@@ -81,24 +77,56 @@ class MainActivity : AppCompatActivity() {
         tvQuestionNumber.text = "Вопрос ${currentIndex + 1} из $totalQuestions"
         tvQuestionText.text = questions[currentIndex]
 
-        // Очищаем контейнер перед добавлением кнопок
         buttonsContainer.removeAllViews()
         addTrueFalseButtons()
     }
 
     private fun addTrueFalseButtons() {
-        // Кнопка True
         val btnTrue = Button(this).apply {
             text = "True"
             layoutParams = LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
+            setOnClickListener { checkAnswer(true) }
         }
         buttonsContainer.addView(btnTrue)
 
-        // Кнопка False
         val btnFalse = Button(this).apply {
             text = "False"
             layoutParams = LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
+            setOnClickListener { checkAnswer(false) }
         }
         buttonsContainer.addView(btnFalse)
+    }
+
+    private fun checkAnswer(userAnswer: Boolean) {
+        val isCorrect = (userAnswer == answers[currentIndex])
+        if (isCorrect) {
+            correctCount++
+            Toast.makeText(this, "Правильно!", Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(this, "Неправильно", Toast.LENGTH_SHORT).show()
+        }
+
+        buttonsContainer.removeAllViews()
+
+        // Если не последний вопрос – добавляем Next
+        if (currentIndex < totalQuestions - 1) {
+            addNextButton()
+        }
+
+    }
+
+    private fun addNextButton() {
+        val btnNext = Button(this).apply {
+            text = "Next"
+            layoutParams = LinearLayout.LayoutParams(
+                LayoutParams.WRAP_CONTENT,
+                LayoutParams.WRAP_CONTENT
+            )
+            setOnClickListener {
+                currentIndex++
+                updateQuestion()
+            }
+        }
+        buttonsContainer.addView(btnNext)
     }
 }
